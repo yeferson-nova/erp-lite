@@ -1,0 +1,28 @@
+name: Check Branch Promotion Flow
+
+on:
+  pull_request:
+    branches:
+      - main
+      - qa
+
+jobs:
+  validate-flow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar origen para MAIN
+        if: github.base_ref == 'main' && github.head_ref != 'qa'
+        run: |
+          echo "❌ ERROR: A 'main' solo se puede entrar desde 'qa'."
+          echo "Tu origen actual es: ${{ github.head_ref }}"
+          exit 1
+
+      - name: Validar origen para QA
+        if: github.base_ref == 'qa' && github.head_ref != 'develop'
+        run: |
+          echo "❌ ERROR: A 'qa' solo se puede entrar desde 'develop'."
+          echo "Tu origen actual es: ${{ github.head_ref }}"
+          exit 1
+
+      - name: Flow OK
+        run: echo "✅ El flujo de ramas es correcto."
